@@ -28,7 +28,7 @@
 #   supprimer ici sans avoir vérifié que le service correspondant est bien mort.
 #
 #   Records repris du serveur dont le service semble arrêté ou archivé — à
-#   élaguer volontairement, pas par accident : `ha` (home-assistant, archivé),
+#   élaguer volontairement, pas par accident :
 #   `wger` (absent du repo), `stt-api` (whisper, commenté dans ai-stack),
 #   `ai` / `sd-api` / `llm-api*` / `embedding-api` (ai-stack largement commenté).
 ##############################################################################

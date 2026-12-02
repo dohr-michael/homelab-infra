@@ -1,0 +1,211 @@
+##############################################################################
+# Home Assistant
+#
+# PLACEMENT
+#   gmk-ai-master : seul nœud sur le LAN de la maison (192.168.18.0/24), les
+#   VPS sont chez OVH.
+#
+# RÉSEAU — hostNetwork obligatoire
+#   La découverte (Google Cast, ESPHome…) repose sur mDNS/SSDP, du multicast
+#   qui ne traverse pas le réseau des pods. Un simple `hostPort` (version
+#   archivée de février 2026) expose l'UI mais ne découvre rien.
+#   Conséquences :
+#     - HA écoute sur l'hôte en :8123 → secours LAN http://192.168.18.52:8123
+#     - `dnsPolicy: ClusterFirstWithHostNet` pour garder le DNS du cluster
+#     - firewalld de l'hôte doit laisser passer 8123/tcp (LAN + tailscale0)
+#
+# REVERSE PROXY
+#   Caddy → Traefik → HA. HA refuse (400) les requêtes portant X-Forwarded-For
+#   si le proxy n'est pas déclaré : l'initContainer `init-config` pose le bloc
+#   `http:` au premier démarrage. Traefik tourne sur un VPS et joint une IP
+#   d'hôte : le trafic est masqueradé, HA voit l'IP tailnet du VPS, pas une IP
+#   de pod.
+#
+# PAS DE `privileged` NI DE D-BUS
+#   Aucune intégration prévue n'en a besoin (Cast, Solarman, MG : réseau
+#   seulement). À rajouter le jour où un dongle USB ou le Bluetooth entre en jeu.
+##############################################################################
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: home-assistant-config
+  namespace: home-assistant
+spec:
+  accessModes:
+    - ReadWriteOnce
+  # Retain : la config HA (intégrations, historique SQLite) ne doit pas partir
+  # avec un PVC supprimé par erreur.
+  storageClassName: local-path-retain
+  resources:
+    requests:
+      storage: 10Gi
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: home-assistant
+  namespace: home-assistant
+  labels:
+    app: home-assistant
+spec:
+  replicas: 1
+  # Volume RWO + port 8123 de l'hôte : jamais deux pods en même temps.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: home-assistant
+  template:
+    metadata:
+      labels:
+        app: home-assistant
+    spec:
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      nodeSelector:
+        kubernetes.io/hostname: gmk-ai-master
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: ai
+          effect: NoSchedule
+
+      initContainers:
+        # Premier démarrage uniquement : configuration.yaml par défaut de HA
+        # + bloc http. Ne touche plus jamais à un fichier existant.
+        - name: init-config
+          image: busybox:1.38.0-musl
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -eu
+              cd /config
+              if [ -f configuration.yaml ]; then
+                echo "configuration.yaml présent, rien à faire"
+                exit 0
+              fi
+              [ -f automations.yaml ] || echo "[]" > automations.yaml
+              [ -f scripts.yaml ] || : > scripts.yaml
+              [ -f scenes.yaml ] || : > scenes.yaml
+              cat > configuration.yaml <<'CONF'
+              # Loads default set of integrations. Do not remove.
+              default_config:
+
+              frontend:
+                themes: !include_dir_merge_named themes
+
+              automation: !include automations.yaml
+              script: !include scripts.yaml
+              scene: !include scenes.yaml
+
+              http:
+                use_x_forwarded_for: true
+                trusted_proxies:
+                  - 100.64.0.1    # vps-a7c3e9b8
+                  - 100.64.0.3    # vps-17435151
+                  - 100.64.0.11   # vps-4541d883
+                  - 10.42.0.0/16  # pods (si Traefik atterrit un jour sur GMK)
+              CONF
+              mkdir -p themes
+          volumeMounts:
+            - name: config
+              mountPath: /config
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 32Mi
+
+        # HACS : requis pour Solarman (Deye) et MG SAIC. Installé une fois,
+        # ensuite HACS se met à jour lui-même depuis l'UI.
+        - name: install-hacs
+          image: busybox:1.38.0-musl
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -eu
+              if [ -d /config/custom_components/hacs ]; then
+                echo "HACS déjà installé"
+                exit 0
+              fi
+              mkdir -p /config/custom_components
+              wget -qO /tmp/hacs.zip https://github.com/hacs/integration/releases/latest/download/hacs.zip
+              unzip -o /tmp/hacs.zip -d /config/custom_components/hacs
+              rm /tmp/hacs.zip
+          volumeMounts:
+            - name: config
+              mountPath: /config
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+
+      containers:
+        - name: home-assistant
+          image: ghcr.io/home-assistant/home-assistant:2026.11.3
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: TZ
+              value: Europe/Paris
+          ports:
+            - name: http
+              containerPort: 8123
+              protocol: TCP
+          volumeMounts:
+            - name: config
+              mountPath: /config
+          startupProbe:
+            httpGet:
+              path: /manifest.json
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /manifest.json
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /manifest.json
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: home-assistant-config
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: home-assistant
+  namespace: home-assistant
+  labels:
+    app: home-assistant
+spec:
+  type: ClusterIP
+  selector:
+    app: home-assistant
+  ports:
+    - name: http
+      port: 8123
+      targetPort: http
+      protocol: TCP
