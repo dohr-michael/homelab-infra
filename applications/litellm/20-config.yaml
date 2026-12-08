@@ -17,7 +17,7 @@ data:
 
     model_list:
       ########################################################################
-      # Qwen3.6-35B-A3B — multimodal (texte + image + vidéo).
+      # Qwen4-35B-A3B — multimodal (texte + image + vidéo).
       # `supports_vision: true` est le seul flag de capacité que litellm
       # expose ; il n'y a pas d'équivalent pour la vidéo, les content parts
       # vidéo passent en direct vers llama-server.

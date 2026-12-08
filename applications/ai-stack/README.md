@@ -7,7 +7,7 @@ Backend **ROCm**, pas Vulkan : image `docker.io/kyuz0/amd-strix-halo-toolboxes:r
 
 | Service (ClusterIP `:8080`) | Modèle | Rôle |
 |---|---|---|
-| `qwen35b-a3b-llm-server` | Qwen3.6-35B-A3B UD-Q6_K + `mmproj-F16` | chat multimodal |
+| `qwen35b-a3b-llm-server` | Qwen4-35B-A3B UD-Q6_K + `mmproj-F16` | chat multimodal |
 | `qwen3-embedding-4b-llm-server` | Qwen3-Embedding-4B Q8_0 | embeddings, 2560 dims |
 | `whisper-server` | `ggml-large-v3-turbo` | transcription |
 | `qwen3-5-9b-decision-llm-server` | Qwen3.5-9B Q8_0 | décision / classification |
