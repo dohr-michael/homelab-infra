@@ -1,0 +1,35 @@
+input_text:
+  tempo_calendrier:
+    name: Tempo calendrier
+    max: 255
+    icon: mdi:calendar-clock
+lovelace:
+  dashboards:
+    tempo-famille:
+      mode: yaml
+      filename: tempo-dashboard.yaml
+      title: Tempo
+      icon: mdi:calendar-clock
+      show_in_sidebar: true
+
+# Capteur supplémentaire pour historiser la couleur applicable aujourd’hui.
+template:
+  - sensor:
+      - name: "Tempo couleur aujourd hui"
+        unique_id: tempo_couleur_aujourd_hui
+        icon: mdi:calendar-today
+        state: >-
+          {% set data = states('input_text.tempo_calendrier') | from_json({}) %}
+          {% set cible = now().date() | string %}
+          {% set age = as_timestamp(now()) - as_timestamp(data.get('maj'), 0) %}
+          {% set ns = namespace(couleur='INCONNU') %}
+          {% if data.get('v') == 1 and age >= 0 and age < 93600 %}
+            {% for j in data.get('jours', []) %}
+              {% if j | length == 3 and j[0] == cible and j[1] in ['BLEU', 'BLANC', 'ROUGE'] and j[2] == 'CONFIRME' %}
+                {% set ns.couleur = j[1] %}
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+          {{ ns.couleur }}
+        attributes:
+          date_cible: "{{ now().date() | string }}"

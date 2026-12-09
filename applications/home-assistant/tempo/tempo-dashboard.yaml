@@ -1,0 +1,129 @@
+title: Tempo
+views:
+- title: Tempo
+  path: tempo
+  cards:
+  - type: markdown
+    content: '{% set data = states(''input_text.tempo_calendrier'') | from_json({})
+      %}
+
+      {% set cible = (now().date() + timedelta(days=0)) | string %}
+
+      {% set ns = namespace(jour=none) %}
+
+      {% for j in data.get(''jours'', []) %}
+
+      {% if j | length == 3 and j[0] == cible %}{% set ns.jour = j %}{% endif %}
+
+      {% endfor %}
+
+      {% set age = as_timestamp(now()) - as_timestamp(data.get(''maj''), 0) %}
+
+      {% set frais = age >= 0 and age < 93600 %}
+
+      ## Aujourd’hui
+
+      ### {{ cible.split(''-'') | reverse | join(''/'') }}
+
+      {% if ns.jour is not none and frais and data.get(''v'') == 1 %}
+
+      {% set couleur = ns.jour[1] %}
+
+      {% if couleur in [''BLEU'', ''BLANC'', ''ROUGE''] and ns.jour[2] == ''CONFIRME''
+      %}
+
+      <ha-icon icon="mdi:circle" style="color:{{ {''BLEU'':''#2196f3'',''BLANC'':''#9e9e9e'',''ROUGE'':''#e53935''}[couleur]
+      }}"></ha-icon> **{{ couleur }}**
+
+      {% else %}**Couleur inconnue**{% endif %}
+
+
+      {{ {''CONFIRME'':''Confirmé par RTE'',''DEGRADE'':''Mode dégradé RTE, non confirmé'',''A_VERIFIER'':''Indicateur
+      RTE manquant, à vérifier'',''ABSENT'':''Donnée non publiée ou absente'',''CONFLIT'':''Données
+      contradictoires, couleur masquée''}.get(ns.jour[2], ''Statut inconnu'') }}
+
+      {% else %}
+
+      **Couleur inconnue**
+
+
+      {{ ''En attente de la première synchronisation'' if not data.get(''maj'') else
+      ''Données périmées ou horodatage invalide, actualisation attendue'' if not frais
+      else ''Donnée non publiée ou absente pour cette date'' }}
+
+      {% endif %}
+
+
+      Dernière lecture RTE réussie : {{ as_local(as_datetime(data.get(''maj''))).strftime(''%d/%m/%Y
+      à %H:%M'') if as_datetime(data.get(''maj''), none) is not none else ''jamais''
+      }}
+
+
+      Dates civiles locales, de minuit à minuit.
+
+      '
+  - type: markdown
+    content: '{% set data = states(''input_text.tempo_calendrier'') | from_json({})
+      %}
+
+      {% set cible = (now().date() + timedelta(days=1)) | string %}
+
+      {% set ns = namespace(jour=none) %}
+
+      {% for j in data.get(''jours'', []) %}
+
+      {% if j | length == 3 and j[0] == cible %}{% set ns.jour = j %}{% endif %}
+
+      {% endfor %}
+
+      {% set age = as_timestamp(now()) - as_timestamp(data.get(''maj''), 0) %}
+
+      {% set frais = age >= 0 and age < 93600 %}
+
+      ## Demain
+
+      ### {{ cible.split(''-'') | reverse | join(''/'') }}
+
+      {% if ns.jour is not none and frais and data.get(''v'') == 1 %}
+
+      {% set couleur = ns.jour[1] %}
+
+      {% if couleur in [''BLEU'', ''BLANC'', ''ROUGE''] and ns.jour[2] == ''CONFIRME''
+      %}
+
+      <ha-icon icon="mdi:circle" style="color:{{ {''BLEU'':''#2196f3'',''BLANC'':''#9e9e9e'',''ROUGE'':''#e53935''}[couleur]
+      }}"></ha-icon> **{{ couleur }}**
+
+      {% else %}**Couleur inconnue**{% endif %}
+
+
+      {{ {''CONFIRME'':''Confirmé par RTE'',''DEGRADE'':''Mode dégradé RTE, non confirmé'',''A_VERIFIER'':''Indicateur
+      RTE manquant, à vérifier'',''ABSENT'':''Donnée non publiée ou absente'',''CONFLIT'':''Données
+      contradictoires, couleur masquée''}.get(ns.jour[2], ''Statut inconnu'') }}
+
+      {% else %}
+
+      **Couleur inconnue**
+
+
+      {{ ''En attente de la première synchronisation'' if not data.get(''maj'') else
+      ''Données périmées ou horodatage invalide, actualisation attendue'' if not frais
+      else ''Donnée non publiée ou absente pour cette date'' }}
+
+      {% endif %}
+
+
+      Dernière lecture RTE réussie : {{ as_local(as_datetime(data.get(''maj''))).strftime(''%d/%m/%Y
+      à %H:%M'') if as_datetime(data.get(''maj''), none) is not none else ''jamais''
+      }}
+
+
+      Dates civiles locales, de minuit à minuit.
+
+      '
+  - type: history-graph
+    title: 'Tempo : couleur du jour enregistrée'
+    hours_to_show: 168
+    entities:
+    - entity: sensor.tempo_couleur_aujourd_hui
+      name: Couleur du jour
