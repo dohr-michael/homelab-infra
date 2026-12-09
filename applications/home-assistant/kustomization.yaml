@@ -10,3 +10,11 @@ resources:
 
 generators:
   - ksops-generator.yaml
+
+# Le suffixe de hash entraîne un nouveau pod lorsque les fichiers changent.
+configMapGenerator:
+  - name: home-assistant-tempo
+    files:
+      - tempo/tempo-package.yaml
+      - tempo/tempo-dashboard.yaml
+      - tempo/install-package.py

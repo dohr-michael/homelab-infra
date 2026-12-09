@@ -120,6 +120,24 @@ spec:
             limits:
               memory: 32Mi
 
+        # Ajout ciblé d'un lien package au PVC, avec sauvegarde et refus des
+        # configurations ambiguës. Ne réécrit ni les autres blocs ni .storage.
+        - name: install-tempo
+          image: ghcr.io/home-assistant/home-assistant:2026.11.3
+          command: ["python3", "/tempo/install-package.py"]
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: tempo
+              mountPath: /tempo
+              readOnly: true
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+
         # HACS : requis pour Solarman (Deye) et MG SAIC. Installé une fois,
         # ensuite HACS se met à jour lui-même depuis l'UI.
         - name: install-hacs
@@ -160,6 +178,15 @@ spec:
           volumeMounts:
             - name: config
               mountPath: /config
+            # subPath : lecture seule ; le hash ConfigMap provoque le restart.
+            - name: tempo
+              mountPath: /config/tempo-package.yaml
+              subPath: tempo-package.yaml
+              readOnly: true
+            - name: tempo
+              mountPath: /config/tempo-dashboard.yaml
+              subPath: tempo-dashboard.yaml
+              readOnly: true
           startupProbe:
             httpGet:
               path: /manifest.json
@@ -188,6 +215,10 @@ spec:
               memory: 2Gi
 
       volumes:
+        - name: tempo
+          configMap:
+            name: home-assistant-tempo
+            defaultMode: 0444
         - name: config
           persistentVolumeClaim:
             claimName: home-assistant-config
