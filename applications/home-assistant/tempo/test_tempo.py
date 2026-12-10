@@ -67,6 +67,24 @@ class Templates(unittest.TestCase):
         cards = yaml.safe_load((HERE / 'tempo-dashboard.yaml').read_text())['views'][0]['cards']
         return env.from_string(sensor).render().strip(), [env.from_string(c['content']).render() for c in cards[:2]]
 
+    def test_indicator_colors_and_unknown(self):
+        now = datetime(2026, 12, 10, 7, 30, tzinfo=ZoneInfo('Europe/Paris'))
+        for color, hex_color in [('BLEU', '#2196f3'), ('BLANC', '#ffffff'), ('ROUGE', '#e53935')]:
+            data = {'v': 1, 'maj': now.isoformat(), 'jours': [
+                ['2026-12-10', color, 'CONFIRME'], ['2026-12-11', color, 'CONFIRME']]}
+            _, cards = self.render(data, now)
+            for card in cards:
+                self.assertIn(f'<font color="{hex_color}"><ha-icon icon="mdi:circle"></ha-icon></font>', card)
+                self.assertIn(f'**{color}**', card)
+                self.assertNotIn('style=', card)
+        for data in [None, {}, {'v': 1, 'maj': now.isoformat(), 'jours': []},
+                     {'v': 1, 'maj': now.isoformat(), 'jours': [['2026-12-10', 'INCONNU', 'ABSENT']]},
+                     {'v': 1, 'maj': (now - timedelta(hours=27)).isoformat(), 'jours': [['2026-12-10', 'BLEU', 'CONFIRME']]}]:
+            _, cards = self.render(data, now)
+            for card in cards:
+                self.assertIn('**Couleur inconnue**', card)
+                self.assertNotIn('<ha-icon', card)
+
     def test_dates_freshness_and_status(self):
         now = datetime(2026, 12, 6, 23, 59, tzinfo=ZoneInfo('Europe/Paris'))
         data = {'v': 1, 'maj': now.isoformat(), 'jours': [['2026-12-06', 'BLEU', 'CONFIRME'], ['2026-12-07', 'ROUGE', 'CONFIRME']]}
