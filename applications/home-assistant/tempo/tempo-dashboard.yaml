@@ -32,8 +32,8 @@ views:
       {% if couleur in [''BLEU'', ''BLANC'', ''ROUGE''] and ns.jour[2] == ''CONFIRME''
       %}
 
-      <ha-icon icon="mdi:circle" style="color:{{ {''BLEU'':''#2196f3'',''BLANC'':''#9e9e9e'',''ROUGE'':''#e53935''}[couleur]
-      }}"></ha-icon> **{{ couleur }}**
+      <font color="{{ {''BLEU'':''#2196f3'',''BLANC'':''#ffffff'',''ROUGE'':''#e53935''}[couleur]
+      }}"><ha-icon icon="mdi:circle"></ha-icon></font> **{{ couleur }}**
 
       {% else %}**Couleur inconnue**{% endif %}
 
@@ -91,8 +91,8 @@ views:
       {% if couleur in [''BLEU'', ''BLANC'', ''ROUGE''] and ns.jour[2] == ''CONFIRME''
       %}
 
-      <ha-icon icon="mdi:circle" style="color:{{ {''BLEU'':''#2196f3'',''BLANC'':''#9e9e9e'',''ROUGE'':''#e53935''}[couleur]
-      }}"></ha-icon> **{{ couleur }}**
+      <font color="{{ {''BLEU'':''#2196f3'',''BLANC'':''#ffffff'',''ROUGE'':''#e53935''}[couleur]
+      }}"><ha-icon icon="mdi:circle"></ha-icon></font> **{{ couleur }}**
 
       {% else %}**Couleur inconnue**{% endif %}
 
