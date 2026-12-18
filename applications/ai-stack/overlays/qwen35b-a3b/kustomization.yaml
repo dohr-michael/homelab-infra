@@ -126,6 +126,6 @@ patches:
           - name: THREADS
             value: "8"
           - name: CACHE_TYPE_K
-            value: f16
+            value: q8_0
           - name: CACHE_TYPE_V
-            value: f16
+            value: q8_0
