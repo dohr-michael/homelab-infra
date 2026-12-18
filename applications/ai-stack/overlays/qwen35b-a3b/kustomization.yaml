@@ -71,7 +71,7 @@ patches:
         value: "--spec-draft-n-max"
       - op: add
         path: /spec/template/spec/containers/0/args/-
-        value: "1"
+        value: "2"
       - op: replace
         path: /spec/template/spec/containers/0/resources/requests/cpu
         value: "8"
