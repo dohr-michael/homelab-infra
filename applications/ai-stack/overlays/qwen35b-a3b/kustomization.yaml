@@ -71,7 +71,7 @@ patches:
         value: "--ubatch-size"
       - op: add
         path: /spec/template/spec/containers/0/args/-
-        value: "1024"
+        value: "2048"
       - op: add
         path: /spec/template/spec/containers/0/args/-
         value: "--spec-type"
