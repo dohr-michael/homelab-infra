@@ -62,6 +62,18 @@ patches:
         value: "--kv-unified"
       - op: add
         path: /spec/template/spec/containers/0/args/-
+        value: "--batch-size"
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: "2048"
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: "--ubatch-size"
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: "1024"
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
         value: "--spec-type"
       - op: add
         path: /spec/template/spec/containers/0/args/-
