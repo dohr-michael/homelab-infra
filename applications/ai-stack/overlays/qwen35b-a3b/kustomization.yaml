@@ -60,6 +60,18 @@ patches:
       - op: add
         path: /spec/template/spec/containers/0/args/-
         value: "--kv-unified"
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: "--spec-type"
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: "draft-mtp"
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: "--spec-draft-n-max"
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: "1"
       - op: replace
         path: /spec/template/spec/containers/0/resources/requests/cpu
         value: "8"
