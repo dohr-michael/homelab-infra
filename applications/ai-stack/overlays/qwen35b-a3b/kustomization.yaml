@@ -28,9 +28,9 @@ namePrefix: qwen35b-a3b-
 # avant / après). Si elle finit résidente (+20 Gio), repli : table Q5_1 du
 # dossier `engram/` du même repo, passée par `--ple`.
 #
-# Image dérivée de kyuz0 ROCm 10, build 13004 (a105b1924) inchangé.
+# Image dérivée de kyuz0 ROCm 10, llama.cpp v1.2.0 (7b923e60) recompilé avec la recette gfx1151 de kyuz0.
 # FFmpeg et FFprobe 8.0.1 sont requis pour décoder la vidéo côté serveur.
-# Source : https://github.com/dohr-michael/llama-cpp-strix-halo-toolboxes/tree/02eb6528131f179bd103e46722d94bb456bf8e8b
+# Source : https://github.com/dohr-michael/llama-cpp-strix-halo-toolboxes/tree/11b3cb1889fff248b015dbd6946cbff8ac3a6a13
 # Embedding et décision restent sur le build 11870 de la base, où les
 # probabilités du service de décision ont été vérifiées.
 #
@@ -50,7 +50,7 @@ patches:
     patch: |-
       - op: replace
         path: /spec/template/spec/containers/0/image
-        value: ghcr.io/dohr-michael/llama-cpp-strix-halo-toolboxes@sha256:d15778c6cb91188e0ed9051b85315c63f87d050406762f165c555fca0bb899ca
+        value: ghcr.io/dohr-michael/llama-cpp-strix-halo-toolboxes@sha256:95acf5ad2034996b125c30475a5d8379a77000cf05549eae094b236e52d53e58
       - op: add
         path: /spec/template/spec/containers/0/args/-
         value: "--mmproj"
