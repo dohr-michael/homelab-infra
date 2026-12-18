@@ -129,3 +129,7 @@ patches:
             value: q8_0
           - name: CACHE_TYPE_V
             value: q8_0
+
+replicas:
+  - name: llm-server
+    count: 0
